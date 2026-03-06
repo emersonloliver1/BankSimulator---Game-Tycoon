@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+frontend/.next/
+__pycache__/
+*.pyc
+*.pyo
+backend/__pycache__/
+backend/**/__pycache__/
+
+# Environment
+.env
+.env.local
+.env.production
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# Docker volumes
+postgres_data/
+
+# Markdown files (except README)
+*.md
+!README.md
+
+# Plans and docs folders
+codex-plans/
+docs/
+
+# Claude/AI config
+.claude/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Misc
+*.bak
+*.tmp
