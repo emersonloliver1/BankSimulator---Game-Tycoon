@@ -6,6 +6,7 @@ import { Landmark, LogIn, AlertCircle } from "lucide-react"
 import { useAuthStore } from "@/lib/auth-store"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -20,7 +21,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-950 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background relative overflow-hidden">
+      {/* Theme toggle */}
+      <div className="absolute top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
+
       {/* Background */}
       <div className="absolute inset-0">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-emerald-900/10 blur-[120px] rounded-full" />
@@ -28,7 +34,7 @@ export default function LoginPage() {
         <div
           className="absolute inset-0 opacity-[0.015]"
           style={{
-            backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
+            backgroundImage: `linear-gradient(var(--game-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--game-grid-line) 1px, transparent 1px)`,
             backgroundSize: "60px 60px",
           }}
         />
@@ -41,9 +47,9 @@ export default function LoginPage() {
           animate={{ y: 0, opacity: 1 }}
           className="flex items-center gap-3 mb-8"
         >
-          <Landmark className="w-8 h-8 text-emerald-500" />
-          <h1 className="text-3xl font-black tracking-tight text-zinc-100">
-            Bank<span className="text-emerald-400">Sim</span>
+          <Landmark className="w-8 h-8 text-primary" />
+          <h1 className="text-3xl font-black tracking-tight text-foreground">
+            Bank<span className="text-primary">Sim</span>
           </h1>
         </motion.div>
 
@@ -55,7 +61,7 @@ export default function LoginPage() {
           className="w-full space-y-4"
         >
           <div>
-            <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold mb-1.5 block">
+            <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1.5 block">
               Usuário
             </label>
             <input
@@ -64,13 +70,13 @@ export default function LoginPage() {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Seu nome de usuário"
               required
-              className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 placeholder-zinc-600 focus:border-emerald-700 focus:outline-none transition-colors"
+              className="w-full px-4 py-2.5 rounded-lg bg-muted border border-border text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none transition-colors"
               autoFocus
             />
           </div>
 
           <div>
-            <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold mb-1.5 block">
+            <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1.5 block">
               Senha
             </label>
             <input
@@ -79,7 +85,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Sua senha"
               required
-              className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 placeholder-zinc-600 focus:border-emerald-700 focus:outline-none transition-colors"
+              className="w-full px-4 py-2.5 rounded-lg bg-muted border border-border text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none transition-colors"
             />
           </div>
 
@@ -87,7 +93,7 @@ export default function LoginPage() {
             <motion.div
               initial={{ opacity: 0, y: -5 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-950/50 border border-red-800/50 text-red-300 text-sm"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-950/50 border border-red-800/50 text-red-300 text-sm dark:bg-red-950/50 dark:text-red-300"
             >
               <AlertCircle className="w-4 h-4 shrink-0" />
               {error}
@@ -110,10 +116,10 @@ export default function LoginPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="mt-6 text-sm text-zinc-500"
+          className="mt-6 text-sm text-muted-foreground"
         >
           Não tem conta?{" "}
-          <Link href="/register" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">
+          <Link href="/register" className="text-primary hover:text-primary/80 font-semibold transition-colors">
             Criar conta
           </Link>
         </motion.p>

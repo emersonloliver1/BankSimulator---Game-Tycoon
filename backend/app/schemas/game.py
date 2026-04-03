@@ -1,13 +1,20 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
-
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class SchemaBase(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+
+class AgencySnapshot(SchemaBase):
+    id: int
+    bank_id: int
+    name: str
+    location: str
+    level: int
+    max_tellers: int
 
 
 class BankSnapshot(SchemaBase):
@@ -16,12 +23,16 @@ class BankSnapshot(SchemaBase):
     capital: float
     reputation: int
     valuation: float
+    founder_shares_pct: float = 100.0
+    is_public: bool = False
 
 
 class QueueClientSummary(SchemaBase):
     id: int
     name: str
+    person_type: str = "pf"
     income: float
+    monthly_revenue: float | None = None
     credit_score: int
     risk_profile: str
     satisfaction: int
@@ -31,6 +42,16 @@ class QueueClientSummary(SchemaBase):
     patience: int
     session_day: int
     session_period: str
+    cpf: str | None = None
+    cnpj: str | None = None
+    address: str | None = None
+    company_legal_name: str | None = None
+    trade_name: str | None = None
+    company_size: str | None = None
+    is_bank_client: bool = False
+    internal_score: int = 50
+    serasim_score: int | None = None
+    personality: str | None = None
 
 
 class GoalRead(SchemaBase):
@@ -49,6 +70,7 @@ class EventRead(SchemaBase):
     title: str
     description: str
     effect: dict | None = None
+    duration_days: int = 1
     occurred_at: datetime | None = None
 
 
@@ -59,12 +81,31 @@ class EventPreview(BaseModel):
 
 class DaySummary(BaseModel):
     day: int
+    week_number: int = 1
     clients_served: int
     clients_left_angry: int
     revenue: float
     average_satisfaction: float
     active_loans: int
     default_risk_average: float
+    loan_revenue: float = 0.0
+    missed_payments: int = 0
+    defaulted_loans: int = 0
+    paid_off_loans: int = 0
+    collection_recovered: float = 0.0
+    collection_active: bool = False
+    card_revenue: float = 0.0
+    overdue_cards: int = 0
+    defaulted_cards: int = 0
+    late_fee_revenue: float = 0.0
+    card_fee_revenue: float = 0.0
+    card_late_fee_revenue: float = 0.0
+    collection_cost: float = 0.0
+    defaulted_loan_amount: float = 0.0
+    defaulted_card_amount: float = 0.0
+    salary_expense: float = 0.0
+    renegotiated_cases: int = 0
+    renegotiated_amount: float = 0.0
 
 
 class WeekPerformance(BaseModel):
@@ -94,6 +135,20 @@ class WeekReport(BaseModel):
     promotion: PromotionInfo | None = None
 
 
+class CreditCommitteeResult(BaseModel):
+    case_id: int
+    client_id: int
+    client_name: str
+    status: str
+    product_type: str
+    committee_score: float
+    requested_terms: dict = Field(default_factory=dict)
+    recommended_terms: dict = Field(default_factory=dict)
+    reasons: list[str] = Field(default_factory=list)
+    resolved_day: int | None = None
+    execution_result: dict | None = None
+
+
 class SessionState(BaseModel):
     id: int
     user_id: int | None = None
@@ -105,19 +160,21 @@ class SessionState(BaseModel):
     week_number: int
     status: str
     timer_duration: int
+    period_time_remaining: int
     selic_rate: float
     inflation: float
     economic_scenario: str
     bank: BankSnapshot
+    agency: AgencySnapshot | None = None
     queue: list[QueueClientSummary] = Field(default_factory=list)
     goals: list[GoalRead] = Field(default_factory=list)
     events: list[EventRead] = Field(default_factory=list)
 
 
 class NewSessionRequest(BaseModel):
-    mode: Literal["career", "sandbox"]
-    player_role: Literal["teller", "analyst", "manager", "director", "owner"]
     bank_name: str = Field(min_length=2, max_length=100)
+    mode: str = "sandbox"
+    player_role: str = "owner"
 
 
 class NewSessionResponse(BaseModel):
@@ -134,6 +191,12 @@ class AdvancePeriodResponse(BaseModel):
     event: EventPreview | None = None
     summary: DaySummary | None = None
     week_report: WeekReport | None = None
+    committee_results: list[CreditCommitteeResult] = Field(default_factory=list)
+
+
+class TickResponse(BaseModel):
+    new_clients: list[QueueClientSummary] = Field(default_factory=list)
+    budget_exhausted: bool = False
 
 
 class SummaryResponse(BaseModel):

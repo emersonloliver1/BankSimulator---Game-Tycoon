@@ -32,7 +32,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: bash -lc "alembic upgrade heads && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
   frontend:
     build:
@@ -49,7 +49,7 @@ services:
       - ./frontend/public:/app/public
     depends_on:
       - backend
-    command: npm run dev -- -H 0.0.0.0
+    command: npm run dev -- --webpack -H 0.0.0.0
 
 volumes:
   banksim_pgdata:

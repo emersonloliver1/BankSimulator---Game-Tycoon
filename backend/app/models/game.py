@@ -27,6 +27,7 @@ class GameSession(Base):
     score: Mapped[int] = mapped_column(Integer, default=0)
     week_number: Mapped[int] = mapped_column(Integer, default=1)
     timer_duration: Mapped[int] = mapped_column(Integer, default=900)
+    period_time_remaining: Mapped[int] = mapped_column(Integer, default=900)
     status: Mapped[str] = mapped_column(String(20), default="active")
     started_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
     selic_rate: Mapped[float] = mapped_column(Float, default=13.75)
@@ -64,6 +65,7 @@ class GameEvent(Base):
     title: Mapped[str] = mapped_column(String(100))
     description: Mapped[str] = mapped_column(String(500))
     effect: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    duration_days: Mapped[int] = mapped_column(Integer, default=1)
     occurred_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
 
     session: Mapped[GameSession] = relationship(back_populates="events")

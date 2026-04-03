@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import { Outfit, JetBrains_Mono } from "next/font/google"
+import { ThemeProvider } from "@/components/ThemeProvider"
+import { ServiceWorkerCleanup } from "@/components/ServiceWorkerCleanup"
 import "./globals.css"
 
 const outfit = Outfit({
@@ -28,15 +30,18 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className="dark">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         {/* Request dedicated GPU for WebGL/Canvas rendering */}
         <meta name="gpu-preference" content="high-performance" />
         {/* Chromium: prefer discrete GPU */}
         <meta httpEquiv="origin-trial" content="" />
       </head>
-      <body className={`${outfit.variable} ${jetbrainsMono.variable} font-sans antialiased bg-[#050809] text-zinc-100`}>
-        {children}
+      <body className={`${outfit.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+        <ServiceWorkerCleanup />
+        <ThemeProvider>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   )

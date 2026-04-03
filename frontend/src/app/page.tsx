@@ -2,38 +2,72 @@
 
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Landmark, Play, Settings, ChevronRight, Briefcase, Gamepad2 } from "lucide-react"
+import { Landmark, Play, Settings, ChevronRight, RotateCcw } from "lucide-react"
 import { useGameStore } from "@/lib/store"
 import { useAuthStore } from "@/lib/auth-store"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ROLE_LABELS } from "@/lib/types"
-import type { PlayerRole, GameMode } from "@/lib/types"
+import type { SessionState } from "@/lib/types"
 import { MusicControl } from "@/components/game/MusicControl"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
-const roles: PlayerRole[] = ["teller", "analyst", "manager", "director", "owner"]
+const PERIOD_LABELS: Record<string, string> = {
+  morning: "Manhã",
+  afternoon: "Tarde",
+}
 
 export default function HomePage() {
   const router = useRouter()
-  const { startGame, isLoading } = useGameStore()
+  const { startGame, loadSession, isLoading } = useGameStore()
   const [showNewGame, setShowNewGame] = useState(false)
-  const [mode, setMode] = useState<GameMode>("career")
-  const [role, setRole] = useState<PlayerRole>("teller")
   const [bankName, setBankName] = useState("")
   const { user, logout, loadFromStorage } = useAuthStore()
+  const [activeSession, setActiveSession] = useState<{ id: number; bankName: string; day: number; period: string; score: number } | null>(null)
+  const [resuming, setResuming] = useState(false)
 
   useEffect(() => {
     loadFromStorage()
   }, [loadFromStorage])
 
+  useEffect(() => {
+    const token = localStorage.getItem('banksim_token')
+    if (!token) return
+    import('@/lib/api').then(({ api }) => {
+      api.getMySessions().then((data) => {
+        const active = data.sessions?.find((session: SessionState) => session.status === 'active')
+        if (active) {
+          setActiveSession({
+            id: active.id,
+            bankName: active.bank?.name || 'Banco',
+            day: active.current_day || 1,
+            period: active.current_period || 'morning',
+            score: active.score || 0,
+          })
+        }
+      }).catch(() => {})
+    })
+  }, [user])
+
+  const handleResume = async () => {
+    if (!activeSession) return
+    setResuming(true)
+    await loadSession(activeSession.id)
+    router.push("/game")
+  }
+
   const handleStart = async () => {
     if (!bankName.trim()) return
-    await startGame(mode, mode === "career" ? "teller" : role, bankName.trim())
+    await startGame("sandbox", "owner", bankName.trim())
     router.push("/game")
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-950 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background relative overflow-hidden">
+      {/* Theme toggle */}
+      <div className="absolute top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
+
       {/* Background effects */}
       <div className="absolute inset-0">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-emerald-900/10 blur-[120px] rounded-full" />
@@ -42,8 +76,8 @@ export default function HomePage() {
           className="absolute inset-0 opacity-[0.015]"
           style={{
             backgroundImage: `
-              linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)
+              linear-gradient(var(--game-grid-line) 1px, transparent 1px),
+              linear-gradient(90deg, var(--game-grid-line) 1px, transparent 1px)
             `,
             backgroundSize: "60px 60px",
           }}
@@ -58,9 +92,9 @@ export default function HomePage() {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="flex items-center gap-3 mb-2"
         >
-          <Landmark className="w-10 h-10 text-emerald-500" />
-          <h1 className="text-5xl font-black tracking-tight text-zinc-100">
-            Bank<span className="text-emerald-400">Sim</span>
+          <Landmark className="w-10 h-10 text-primary" />
+          <h1 className="text-5xl font-black tracking-tight text-foreground">
+            Bank<span className="text-primary">Sim</span>
           </h1>
         </motion.div>
 
@@ -68,7 +102,7 @@ export default function HomePage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="text-sm text-zinc-500 mb-12 tracking-wider uppercase font-semibold"
+          className="text-sm text-muted-foreground mb-12 tracking-wider uppercase font-semibold"
         >
           Simulador Bancário Tycoon
         </motion.p>
@@ -77,20 +111,20 @@ export default function HomePage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex items-center gap-3 mb-8 px-4 py-2 rounded-xl bg-zinc-900/60 border border-zinc-800/50"
+            className="flex items-center gap-3 mb-8 px-4 py-2 rounded-xl bg-game-surface border border-game-border"
           >
             <div className="w-8 h-8 rounded-full bg-emerald-600/20 flex items-center justify-center">
-              <span className="text-sm font-bold text-emerald-400">
+              <span className="text-sm font-bold text-primary">
                 {user.username[0].toUpperCase()}
               </span>
             </div>
             <div>
-              <p className="text-sm font-semibold text-zinc-200">{user.username}</p>
-              <p className="text-[10px] text-zinc-500">{user.email}</p>
+              <p className="text-sm font-semibold text-foreground">{user.username}</p>
+              <p className="text-[10px] text-muted-foreground">{user.email}</p>
             </div>
             <button
               onClick={logout}
-              className="ml-4 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-red-400 transition-colors"
+              className="ml-4 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-red-400 transition-colors"
             >
               Sair
             </button>
@@ -101,11 +135,11 @@ export default function HomePage() {
             animate={{ opacity: 1 }}
             className="flex items-center gap-2 mb-8"
           >
-            <Link href="/login" className="px-3 py-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+            <Link href="/login" className="px-3 py-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors">
               Entrar
             </Link>
-            <span className="text-zinc-700">|</span>
-            <Link href="/register" className="px-3 py-1.5 text-sm font-semibold text-zinc-400 hover:text-zinc-300 transition-colors">
+            <span className="text-border">|</span>
+            <Link href="/register" className="px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
               Criar conta
             </Link>
           </motion.div>
@@ -120,11 +154,36 @@ export default function HomePage() {
               exit={{ y: -20, opacity: 0 }}
               className="flex flex-col gap-3 w-72"
             >
+              {activeSession && (
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleResume}
+                  disabled={resuming}
+                  className="flex items-center justify-between px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold transition-colors"
+                >
+                  <div className="flex flex-col items-start">
+                    <div className="flex items-center gap-2">
+                      <RotateCcw className="w-5 h-5" />
+                      <span>{resuming ? "Carregando..." : "Continuar Partida"}</span>
+                    </div>
+                    <span className="text-[10px] font-medium text-emerald-200/70 mt-0.5 ml-7">
+                      {activeSession.bankName} — Dia {activeSession.day}, {PERIOD_LABELS[activeSession.period] || activeSession.period} — {activeSession.score} pts
+                    </span>
+                  </div>
+                  <ChevronRight className="w-4 h-4" />
+                </motion.button>
+              )}
+
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowNewGame(true)}
-                className="flex items-center justify-between px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors"
+                className={`flex items-center justify-between px-5 py-3.5 rounded-xl font-bold transition-colors ${
+                  activeSession
+                    ? "border border-border bg-muted/50 hover:bg-muted text-secondary-foreground"
+                    : "bg-emerald-600 hover:bg-emerald-500 text-white"
+                }`}
               >
                 <div className="flex items-center gap-2">
                   <Play className="w-5 h-5" />
@@ -136,13 +195,13 @@ export default function HomePage() {
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="flex items-center justify-between px-5 py-3.5 rounded-xl border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800/50 text-zinc-300 font-semibold transition-colors"
+                className="flex items-center justify-between px-5 py-3.5 rounded-xl border border-border bg-muted/50 hover:bg-muted text-secondary-foreground font-semibold transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-zinc-500" />
+                  <Settings className="w-5 h-5 text-muted-foreground" />
                   <span>Configurações</span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-zinc-600" />
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
               </motion.button>
             </motion.div>
           ) : (
@@ -155,7 +214,7 @@ export default function HomePage() {
             >
               {/* Bank name */}
               <div>
-                <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold mb-1.5 block">
+                <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1.5 block">
                   Nome do Banco
                 </label>
                 <input
@@ -163,77 +222,16 @@ export default function HomePage() {
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
                   placeholder="Ex: Banco Horizon"
-                  className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 placeholder-zinc-600 focus:border-emerald-700 focus:outline-none transition-colors"
+                  className="w-full px-4 py-2.5 rounded-lg bg-muted border border-border text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none transition-colors"
                   autoFocus
                 />
               </div>
-
-              {/* Mode */}
-              <div>
-                <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold mb-1.5 block">
-                  Modo de Jogo
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setMode("career")}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-semibold transition-all ${
-                      mode === "career"
-                        ? "border-emerald-600 bg-emerald-950/40 text-emerald-300"
-                        : "border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:border-zinc-700"
-                    }`}
-                  >
-                    <Briefcase className="w-4 h-4" />
-                    Carreira
-                  </button>
-                  <button
-                    onClick={() => setMode("sandbox")}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-semibold transition-all ${
-                      mode === "sandbox"
-                        ? "border-sky-600 bg-sky-950/40 text-sky-300"
-                        : "border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:border-zinc-700"
-                    }`}
-                  >
-                    <Gamepad2 className="w-4 h-4" />
-                    Sandbox
-                  </button>
-                </div>
-              </div>
-
-              {/* Role (only sandbox) */}
-              <AnimatePresence>
-                {mode === "sandbox" && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                  >
-                    <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold mb-1.5 block">
-                      Papel
-                    </label>
-                    <div className="flex flex-col gap-1.5">
-                      {roles.map((r) => (
-                        <button
-                          key={r}
-                          onClick={() => setRole(r)}
-                          className={`px-3 py-2 rounded-lg border text-sm text-left font-medium transition-all ${
-                            role === r
-                              ? "border-sky-600 bg-sky-950/40 text-sky-300"
-                              : "border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:border-zinc-700"
-                          }`}
-                        >
-                          {ROLE_LABELS[r]}
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
 
               {/* Actions */}
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowNewGame(false)}
-                  className="px-4 py-2.5 rounded-lg border border-zinc-800 text-zinc-400 hover:text-zinc-300 hover:border-zinc-700 text-sm font-semibold transition-colors"
+                  className="px-4 py-2.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:border-border/80 text-sm font-semibold transition-colors"
                 >
                   Voltar
                 </button>
@@ -257,7 +255,7 @@ export default function HomePage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1 }}
-        className="absolute bottom-6 text-[10px] text-zinc-700 uppercase tracking-widest"
+        className="absolute bottom-6 text-[10px] text-muted-foreground/50 uppercase tracking-widest"
       >
         BankSim v0.1.0
       </motion.p>

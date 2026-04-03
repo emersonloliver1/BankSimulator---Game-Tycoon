@@ -45,44 +45,71 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Game-specific color tokens */
+  --color-game-surface: var(--game-surface);
+  --color-game-surface-hover: var(--game-surface-hover);
+  --color-game-overlay: var(--game-overlay);
+  --color-game-overlay-heavy: var(--game-overlay-heavy);
+  --color-game-panel: var(--game-panel-bg);
+  --color-game-border: var(--game-border);
+  --color-game-border-subtle: var(--game-border-subtle);
+  --color-game-track: var(--game-track);
+  --color-game-border-subtle: var(--game-border-subtle);
 }
 
-/* BankSim Corporate Noir Theme */
+/* ===== LIGHT THEME (default) ===== */
 :root {
-  --background: oklch(0.09 0.005 160);
-  --foreground: oklch(0.95 0 0);
-  --card: oklch(0.13 0.005 160);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.13 0.005 160);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(0.72 0.17 162);
-  --primary-foreground: oklch(0.13 0.01 160);
-  --secondary: oklch(0.18 0.005 160);
-  --secondary-foreground: oklch(0.90 0 0);
-  --muted: oklch(0.18 0.005 160);
-  --muted-foreground: oklch(0.60 0 0);
-  --accent: oklch(0.65 0.15 220);
-  --accent-foreground: oklch(0.95 0 0);
-  --destructive: oklch(0.60 0.20 25);
-  --border: oklch(0.22 0.005 160);
-  --input: oklch(0.22 0.01 160);
-  --ring: oklch(0.72 0.17 162);
-  --chart-1: oklch(0.72 0.17 162);
-  --chart-2: oklch(0.65 0.15 220);
-  --chart-3: oklch(0.75 0.15 85);
-  --chart-4: oklch(0.65 0.20 25);
-  --chart-5: oklch(0.70 0.15 300);
+  --background: oklch(0.98 0.003 155);
+  --foreground: oklch(0.14 0.01 155);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.14 0.01 155);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.14 0.01 155);
+  --primary: oklch(0.52 0.17 162);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.95 0.005 155);
+  --secondary-foreground: oklch(0.25 0.01 155);
+  --muted: oklch(0.95 0.005 155);
+  --muted-foreground: oklch(0.45 0.01 155);
+  --accent: oklch(0.52 0.15 220);
+  --accent-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.55 0.22 25);
+  --border: oklch(0.90 0.005 155);
+  --input: oklch(0.92 0.005 155);
+  --ring: oklch(0.52 0.17 162);
+  --chart-1: oklch(0.52 0.17 162);
+  --chart-2: oklch(0.52 0.15 220);
+  --chart-3: oklch(0.55 0.15 85);
+  --chart-4: oklch(0.55 0.20 25);
+  --chart-5: oklch(0.55 0.15 300);
   --radius: 0.625rem;
-  --sidebar: oklch(0.11 0.005 160);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.72 0.17 162);
-  --sidebar-primary-foreground: oklch(0.95 0 0);
-  --sidebar-accent: oklch(0.18 0.005 160);
-  --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.22 0.005 160);
-  --sidebar-ring: oklch(0.72 0.17 162);
+  --sidebar: oklch(0.97 0.005 155);
+  --sidebar-foreground: oklch(0.14 0.01 155);
+  --sidebar-primary: oklch(0.52 0.17 162);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.93 0.005 155);
+  --sidebar-accent-foreground: oklch(0.14 0.01 155);
+  --sidebar-border: oklch(0.90 0.005 155);
+  --sidebar-ring: oklch(0.52 0.17 162);
+
+  /* Game-specific */
+  --game-surface: rgba(0, 0, 0, 0.04);
+  --game-surface-hover: rgba(0, 0, 0, 0.07);
+  --game-overlay: rgba(255, 255, 255, 0.80);
+  --game-overlay-heavy: rgba(255, 255, 255, 0.90);
+  --game-panel-bg: rgba(255, 255, 255, 0.70);
+  --game-border: rgba(0, 0, 0, 0.08);
+  --game-border-subtle: rgba(0, 0, 0, 0.05);
+  --game-track: oklch(0.91 0.005 155);
+  --game-vignette: rgba(255, 255, 255, 0.15);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.10);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.20);
+  --timer-stroke: rgba(0, 0, 0, 0.10);
+  --game-grid-line: rgba(0, 0, 0, 0.04);
 }
 
+/* ===== DARK THEME ===== */
 .dark {
   --background: oklch(0.09 0.005 160);
   --foreground: oklch(0.95 0 0);
@@ -115,6 +142,21 @@
   --sidebar-accent-foreground: oklch(0.95 0 0);
   --sidebar-border: oklch(0.22 0.005 160);
   --sidebar-ring: oklch(0.72 0.17 162);
+
+  /* Game-specific */
+  --game-surface: rgba(255, 255, 255, 0.03);
+  --game-surface-hover: rgba(255, 255, 255, 0.05);
+  --game-overlay: rgba(0, 0, 0, 0.70);
+  --game-overlay-heavy: rgba(0, 0, 0, 0.50);
+  --game-panel-bg: rgba(0, 0, 0, 0.50);
+  --game-border: rgba(255, 255, 255, 0.04);
+  --game-border-subtle: rgba(255, 255, 255, 0.02);
+  --game-track: oklch(0.20 0.005 160);
+  --game-vignette: rgba(0, 0, 0, 0.4);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.08);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.15);
+  --timer-stroke: rgba(255, 255, 255, 0.06);
+  --game-grid-line: rgba(255, 255, 255, 0.1);
 }
 
 @layer base {
@@ -137,11 +179,11 @@
   background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* Tabular nums for game numbers */

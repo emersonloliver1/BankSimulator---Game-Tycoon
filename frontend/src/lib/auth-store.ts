@@ -1,15 +1,10 @@
 "use client"
 
 import { create } from 'zustand'
-
-interface User {
-  id: number
-  email: string
-  username: string
-}
+import type { AuthResponse, AuthUser } from './types'
 
 interface AuthStore {
-  user: User | null
+  user: AuthUser | null
   token: string | null
   isLoading: boolean
   error: string | null
@@ -22,7 +17,7 @@ interface AuthStore {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
-export const useAuthStore = create<AuthStore>((set, get) => ({
+export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
   token: null,
   isLoading: false,
@@ -41,7 +36,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         set({ isLoading: false, error: data.detail || 'Erro ao registrar' })
         return false
       }
-      const data = await res.json()
+      const data: AuthResponse = await res.json()
       localStorage.setItem('banksim_token', data.token)
       set({ user: data.user, token: data.token, isLoading: false, error: null })
       return true
@@ -64,7 +59,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         set({ isLoading: false, error: data.detail || 'Credenciais inválidas' })
         return false
       }
-      const data = await res.json()
+      const data: AuthResponse = await res.json()
       localStorage.setItem('banksim_token', data.token)
       set({ user: data.user, token: data.token, isLoading: false, error: null })
       return true
@@ -88,7 +83,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         headers: { Authorization: `Bearer ${token}` },
       })
       if (res.ok) {
-        const user = await res.json()
+        const user: AuthUser = await res.json()
         set({ user, token, isLoading: false })
       } else {
         localStorage.removeItem('banksim_token')

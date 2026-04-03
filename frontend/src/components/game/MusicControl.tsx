@@ -43,9 +43,9 @@ export function MusicControl() {
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: 120, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-900/90 border border-zinc-800 backdrop-blur-sm overflow-hidden"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-card/90 border border-border backdrop-blur-sm overflow-hidden"
           >
-            <VolumeX className="w-3 h-3 text-zinc-500 shrink-0" />
+            <VolumeX className="w-3 h-3 text-muted-foreground shrink-0" />
             <input
               type="range"
               min={0}
@@ -53,9 +53,9 @@ export function MusicControl() {
               step={0.05}
               value={volume}
               onChange={(e) => handleVolume(parseFloat(e.target.value))}
-              className="w-full h-1 bg-zinc-700 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-emerald-500"
+              className="w-full h-1 bg-game-track rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-emerald-500"
             />
-            <Volume2 className="w-3 h-3 text-zinc-500 shrink-0" />
+            <Volume2 className="w-3 h-3 text-muted-foreground shrink-0" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -69,7 +69,7 @@ export function MusicControl() {
         className={`relative p-3 rounded-full border backdrop-blur-sm transition-all ${
           isPlaying
             ? "bg-emerald-950/60 border-emerald-700/40 text-emerald-400"
-            : "bg-zinc-900/60 border-zinc-800 text-zinc-500 hover:text-zinc-300"
+            : "bg-card/60 border-border text-muted-foreground hover:text-foreground"
         }`}
       >
         <Music className="w-4 h-4" />

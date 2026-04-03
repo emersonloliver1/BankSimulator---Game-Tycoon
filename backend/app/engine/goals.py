@@ -121,33 +121,3 @@ def calculate_score(db: Session, session_id: int) -> dict:
     }
 
 
-def check_promotion(db: Session, session_id: int) -> dict | None:
-    session = db.get(GameSession, session_id)
-    if session is None or session.mode != "career":
-        return None
-
-    role_order = ["teller", "analyst", "manager", "director", "owner"]
-    thresholds = {"teller": 320, "analyst": 650, "manager": 1050, "director": 1550}
-
-    if session.player_role not in thresholds:
-        return None
-
-    score_data = calculate_score(db, session_id)
-    goals = db.scalars(select(WeeklyGoal).where(WeeklyGoal.game_session_id == session_id)).all()
-    completed_goals = sum(1 for goal in goals if goal.is_completed)
-    threshold = thresholds[session.player_role]
-
-    if score_data["total_score"] < threshold or completed_goals < 3:
-        return None
-
-    next_role = role_order[role_order.index(session.player_role) + 1]
-    previous_role = session.player_role
-    session.player_role = next_role
-    db.flush()
-    return {
-        "old_role": previous_role,
-        "new_role": next_role,
-        "requirements_met": True,
-        "completed_goals": completed_goals,
-        "score": score_data["total_score"],
-    }

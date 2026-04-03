@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.engine.goals import calculate_score, check_promotion, generate_weekly_goals, update_goal_progress
+from app.engine.goals import calculate_score, generate_weekly_goals, update_goal_progress
 from app.engine.simulation import start_new_session
 from app.models.client import Client
 from app.models.game import GameSession
 
 
 def test_generate_weekly_goals_by_role() -> None:
-    session = GameSession(id=1, bank_id=1, mode="career", player_role="manager", week_number=2)
+    session = GameSession(id=1, bank_id=1, mode="sandbox", player_role="owner", week_number=2)
 
     goals = generate_weekly_goals(session)
 
@@ -18,8 +18,8 @@ def test_generate_weekly_goals_by_role() -> None:
     assert any(goal.goal_type == "revenue" for goal in goals)
 
 
-def test_score_calculation_and_promotion(db_session: Session) -> None:
-    session = start_new_session(db_session, mode="career", player_role="teller", bank_name="Banco Meta")
+def test_score_calculation(db_session: Session) -> None:
+    session = start_new_session(db_session, mode="sandbox", player_role="owner", bank_name="Banco Meta")
     client = Client(
         game_session_id=session.id,
         name="Cliente Satisfeito",
@@ -42,8 +42,5 @@ def test_score_calculation_and_promotion(db_session: Session) -> None:
     db_session.commit()
 
     score = calculate_score(db_session, session.id)
-    promotion = check_promotion(db_session, session.id)
-
-    assert score["total_score"] >= 320
-    assert promotion is not None
-    assert promotion["new_role"] == "analyst"
+    assert score["total_score"] > 0
+    assert session.player_role == "owner"
